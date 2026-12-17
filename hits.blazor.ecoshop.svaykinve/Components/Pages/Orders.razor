@@ -1,0 +1,47 @@
+@page "/orders"
+@inject IShopService Shop
+
+<PageTitle>Заказы — Эко-магазин</PageTitle>
+
+<h1 class="h2 mb-4">Оформленные заказы</h1>
+
+@if (loading)
+{
+    <p class="text-muted">Загрузка...</p>
+}
+else if (orders.Count == 0)
+{
+    <div class="alert alert-light border">Заказов пока нет.</div>
+}
+else
+{
+    @foreach (var order in orders)
+    {
+        <div class="card mb-3 shadow-sm">
+            <div class="card-header">
+                <strong>Заказ №@order.Id</strong> от @order.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+            </div>
+            <div class="card-body">
+                <ul class="mb-2">
+                    @foreach (var item in order.Items)
+                    {
+                        <li>@item.ProductName — @item.Quantity × @item.UnitPrice.ToString("N2") ₽</li>
+                    }
+                </ul>
+                <div class="small text-muted mb-2">@order.CustomerName, @order.Phone, @order.Address</div>
+                <strong>Итого: @order.Total.ToString("N2") ₽</strong>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private List<Order> orders = new();
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        orders = await Shop.GetOrdersAsync();
+        loading = false;
+    }
+}

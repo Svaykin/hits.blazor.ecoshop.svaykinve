@@ -1,0 +1,86 @@
+@page "/"
+@inject IShopService Shop
+@inject CartService Cart
+
+<PageTitle>Эко-магазин — каталог</PageTitle>
+
+<section class="hero mb-4">
+    <h1>Эко-магазин</h1>
+    <p class="mb-0">Экологически чистые товары для здоровой жизни и чистой планеты</p>
+</section>
+
+<input type="search" class="form-control mb-3" placeholder="🔍 Поиск по названию..."
+       @bind="search" @bind:event="oninput" @bind:after="LoadProductsAsync" />
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <button type="button" class="btn rounded-pill @(selectedCategoryId == null ? "btn-success" : "btn-outline-success")"
+            @onclick="() => SelectCategoryAsync(null)">
+        Все товары
+    </button>
+    @foreach (var category in categories)
+    {
+        <button type="button" class="btn rounded-pill @(selectedCategoryId == category.Id ? "btn-success" : "btn-outline-success")"
+                @onclick="() => SelectCategoryAsync(category.Id)">
+            @category.Icon @category.Name
+        </button>
+    }
+</div>
+
+@if (loading)
+{
+    <p class="text-muted">Загрузка...</p>
+}
+else if (products.Count == 0)
+{
+    <div class="alert alert-light border">Ничего не найдено.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        @foreach (var product in products)
+        {
+            <div class="col">
+                <div class="card product-card h-100 shadow-sm">
+                    <a href="product/@product.Id" class="product-icon">@product.Icon</a>
+                    <div class="card-body d-flex flex-column">
+                        <div class="small text-muted">@product.Category?.Name</div>
+                        <h5 class="card-title">
+                            <a href="product/@product.Id" class="text-decoration-none text-dark">@product.Name</a>
+                        </h5>
+                        <RatingStars Value="product.AverageRating" Count="product.Reviews.Count" />
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-3">
+                            <span class="price">@product.Price.ToString("N2") ₽</span>
+                            <button type="button" class="btn btn-success btn-sm" @onclick="() => Cart.Add(product)">В корзину</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<Category> categories = new();
+    private List<Product> products = new();
+    private int? selectedCategoryId;
+    private string search = string.Empty;
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await Shop.GetCategoriesAsync();
+        await LoadProductsAsync();
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        products = await Shop.GetProductsAsync(selectedCategoryId, search);
+        loading = false;
+    }
+
+    private async Task SelectCategoryAsync(int? categoryId)
+    {
+        selectedCategoryId = categoryId;
+        await LoadProductsAsync();
+    }
+}

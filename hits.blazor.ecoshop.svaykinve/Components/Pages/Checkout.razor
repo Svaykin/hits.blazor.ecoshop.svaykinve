@@ -1,0 +1,99 @@
+@page "/checkout"
+@inject IShopService Shop
+@inject CartService CartState
+
+<PageTitle>Оформление заказа — Эко-магазин</PageTitle>
+
+<h1 class="h2 mb-4">Оформление заказа</h1>
+
+@if (placedOrder != null)
+{
+    <div class="alert alert-success">
+        <h2 class="h4">🎉 Заказ №@placedOrder.Id оформлен!</h2>
+        <p class="mb-1">Спасибо, @placedOrder.CustomerName! Мы свяжемся с вами по телефону @placedOrder.Phone.</p>
+        <p class="mb-2">Адрес доставки: @placedOrder.Address</p>
+        <ul class="mb-2">
+            @foreach (var item in placedOrder.Items)
+            {
+                <li>@item.ProductName — @item.Quantity × @item.UnitPrice.ToString("N2") ₽</li>
+            }
+        </ul>
+        <strong>Итого: @placedOrder.Total.ToString("N2") ₽</strong>
+    </div>
+    <a href="" class="btn btn-success">Вернуться в каталог</a>
+}
+else if (CartState.Items.Count == 0)
+{
+    <div class="alert alert-light border text-center py-5">
+        <p>В корзине нет товаров.</p>
+        <a href="" class="btn btn-success">Перейти в каталог</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Данные для доставки</h2>
+
+                    <EditForm Model="order" OnValidSubmit="PlaceOrderAsync">
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label">Ваше имя</label>
+                            <InputText class="form-control" @bind-Value="order.CustomerName" />
+                            <ValidationMessage For="() => order.CustomerName" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Телефон</label>
+                            <InputText class="form-control" @bind-Value="order.Phone" />
+                            <ValidationMessage For="() => order.Phone" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Адрес доставки</label>
+                            <InputText class="form-control" @bind-Value="order.Address" />
+                            <ValidationMessage For="() => order.Address" />
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg">Подтвердить заказ</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Ваш заказ</h2>
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var item in CartState.Items)
+                        {
+                            <li class="list-group-item d-flex justify-content-between px-0">
+                                <span>@item.Product.Icon @item.Product.Name × @item.Quantity</span>
+                                <span>@item.Total.ToString("N2") ₽</span>
+                            </li>
+                        }
+                    </ul>
+                    <div class="d-flex justify-content-between fs-5">
+                        <strong>Итого:</strong>
+                        <span class="price">@CartState.Total.ToString("N2") ₽</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private readonly Order order = new();
+    private Order? placedOrder;
+
+    private async Task PlaceOrderAsync()
+    {
+        placedOrder = await Shop.PlaceOrderAsync(order, CartState.Items);
+        CartState.Clear();
+    }
+}

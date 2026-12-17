@@ -1,0 +1,61 @@
+@page "/cart"
+@inject CartService CartState
+
+<PageTitle>Корзина — Эко-магазин</PageTitle>
+
+<h1 class="h2 mb-4">🛒 Корзина</h1>
+
+@if (CartState.Items.Count == 0)
+{
+    <div class="alert alert-light border text-center py-5">
+        <p>Корзина пуста.</p>
+        <a href="" class="btn btn-success">Перейти в каталог</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th class="text-end">Цена</th>
+                    <th class="text-center">Количество</th>
+                    <th class="text-end">Сумма</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in CartState.Items)
+                {
+                    <tr>
+                        <td>
+                            <span class="fs-4 me-2">@item.Product.Icon</span>
+                            <a href="product/@item.Product.Id" class="text-decoration-none">@item.Product.Name</a>
+                        </td>
+                        <td class="text-end">@item.Product.Price.ToString("N2") ₽</td>
+                        <td class="text-center">
+                            <div class="qty-control">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => CartState.SetQuantity(item.Product.Id, item.Quantity - 1)">−</button>
+                                <span class="qty-value">@item.Quantity</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => CartState.SetQuantity(item.Product.Id, item.Quantity + 1)">+</button>
+                            </div>
+                        </td>
+                        <td class="text-end fw-bold">@item.Total.ToString("N2") ₽</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => CartState.Remove(item.Product.Id)">✕</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => CartState.Clear()">Очистить корзину</button>
+        <div class="text-end">
+            <div class="fs-4">Итого: <span class="price">@CartState.Total.ToString("N2") ₽</span></div>
+            <a href="checkout" class="btn btn-success btn-lg mt-2">Оформить заказ</a>
+        </div>
+    </div>
+}

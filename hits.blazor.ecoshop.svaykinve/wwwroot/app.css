@@ -1,0 +1,131 @@
+html, body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: #f7faf6;
+    color: #263238;
+}
+
+a {
+    color: #2e7d32;
+}
+
+a:hover {
+    color: #1b5e20;
+}
+
+h1:focus {
+    outline: none;
+}
+
+.btn:focus, .form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #81c784;
+    border-color: #66bb6a;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid #e50000;
+}
+
+.validation-message {
+    color: #e50000;
+}
+
+/* Шапка */
+.eco-navbar {
+    background: linear-gradient(90deg, #1b5e20, #2e7d32 60%, #43a047);
+}
+
+.eco-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.eco-navbar .nav-link:hover,
+.eco-navbar .nav-link.active {
+    color: #fff;
+}
+
+/* Баннер */
+.hero {
+    background: linear-gradient(135deg, #c8e6c9, #f1f8e9);
+    border-radius: 1rem;
+    padding: 2rem 1.5rem;
+    color: #1b5e20;
+}
+
+/* Карточки товаров */
+.product-card {
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.product-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 130px;
+    font-size: 4rem;
+    text-decoration: none;
+    background: linear-gradient(135deg, #e8f5e9, #dcedc8);
+}
+
+.product-icon-large {
+    height: 240px;
+    font-size: 7rem;
+    border-radius: 1rem;
+}
+
+.price {
+    font-weight: 700;
+    color: #2e7d32;
+    font-size: 1.15rem;
+}
+
+.price-large {
+    font-size: 2rem;
+}
+
+/* Рейтинг */
+.stars .star {
+    color: #cfd8dc;
+}
+
+.stars .star.on {
+    color: #f5b301;
+}
+
+/* Количество в корзине */
+.qty-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.qty-value {
+    min-width: 2rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* Сообщение об ошибке Blazor */
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }

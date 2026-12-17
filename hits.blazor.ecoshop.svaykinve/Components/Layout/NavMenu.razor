@@ -1,0 +1,59 @@
+@implements IDisposable
+@inject CartService Cart
+@inject NavigationManager Navigation
+
+<nav class="navbar navbar-expand-sm navbar-dark eco-navbar">
+    <div class="container">
+        <a class="navbar-brand" href="">🌿 Эко-магазин</a>
+
+        <button class="navbar-toggler" type="button" aria-label="Меню" @onclick="() => menuOpen = !menuOpen">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse @(menuOpen ? "show" : "")">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Каталог</NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="orders">Заказы</NavLink>
+                </li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="cart">
+                        🛒 Корзина
+                        @if (Cart.Count > 0)
+                        {
+                            <span class="badge rounded-pill bg-light text-success ms-1">@Cart.Count</span>
+                        }
+                    </NavLink>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+@code {
+    private bool menuOpen;
+
+    protected override void OnInitialized()
+    {
+        Cart.Changed += OnCartChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnCartChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        menuOpen = false;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        Cart.Changed -= OnCartChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}
